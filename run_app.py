@@ -9,9 +9,25 @@ load_dotenv()
 # Set the port for Streamlit
 PORT = 8501
 
+def install_dependencies():
+    """Installs required Python packages."""
+    print("Installing new dependencies for Project 3...")
+    required_packages = [
+        "streamlit", "langchain", "google-generativeai", "python-dotenv",
+        "langchain-google-genai", "deep-translator", "langdetect" # New packages
+    ]
+    # Check if packages need to be installed or updated
+    for pkg in required_packages:
+        # Use sys.executable to ensure we use the right Python environment
+        subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", pkg], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    print("Dependencies installation complete.")
+    
 def main():
     """Starts the Streamlit app and exposes it via ngrok."""
     
+    # Install dependencies first (important for new features)
+    install_dependencies() 
+
     # 1. Check for ngrok auth token
     if "NGROK_AUTHTOKEN" not in os.environ:
         print("ERROR: NGROK_AUTHTOKEN not set in .env file.")
@@ -39,14 +55,13 @@ def main():
         
     except Exception as e:
         print(f"An error occurred: {e}")
-        # Clean up ngrok tunnels if an error occurs
         ngrok.kill()
     except KeyboardInterrupt:
         print("\nStopping application...")
-        # Terminate Streamlit and ngrok
         streamlit_process.terminate()
         ngrok.kill()
         print("Application stopped.")
 
 if __name__ == "__main__":
+    import sys
     main()
